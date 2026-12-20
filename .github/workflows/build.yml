@@ -1,0 +1,28 @@
+name: build-injector
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (CMake, x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build injector only
+        run: cmake --build build --config Release --target injector
+
+      - name: Upload injector.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: injector-release
+          path: build/bin/Release/injector.exe
+          if-no-files-found: error
